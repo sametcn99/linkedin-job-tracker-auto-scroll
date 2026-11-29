@@ -26,7 +26,11 @@ Install on a desktop browser that supports Manifest V3 WebExtensions. For mobile
 
 The extension runs on the LinkedIn website. Browsers without WebExtension installation support and the LinkedIn mobile app cannot load it. For Safari packaging and device requirements, see [Apple’s Safari web extension documentation](https://developer.apple.com/documentation/safariservices/safari-web-extensions).
 
-## Build and install
+## Download and install
+
+Download the latest [release](https://github.com/sametcn99/linkedin-job-tracker-auto-scroll/releases/latest). Extract the ZIP for Chrome, Edge, or Firefox and follow the local installation steps below using the extracted directory. The Safari ZIP contains the WebExtension bundle for Apple’s Xcode packaging tools. Releases include a SHA-256 checksum file for all four ZIPs.
+
+## Build from source
 
 You need Git, Node.js 22.12 or later, and npm. Clone the repository or open an existing checkout.
 
@@ -39,22 +43,24 @@ npm run build:all
 
 The build creates unpacked directories for Chrome, Edge, and Firefox under `dist/`. Each target also creates a ZIP named `linkedin-job-tracker-auto-scroll-<version>-<browser>.zip` in `dist/`. Build a single target with `npm run build:chrome`, `npm run build:edge`, or `npm run build:firefox`.
 
+## Browser installation
+
 ### Chrome, Edge, Brave, Opera, and Vivaldi
 
 1. Open the browser’s extension manager. Use `chrome://extensions` in Chrome or `edge://extensions` in Edge.
 2. Enable **Developer mode** and select **Load unpacked**.
-3. Choose `dist/edge/` for Edge or `dist/chrome/` for Chrome and other compatible Chromium browsers.
+3. Choose the extracted extension directory, or `dist/edge/` and `dist/chrome/` when building from source.
 4. Reload LinkedIn Job Tracker and scroll toward the bottom of a page with more results.
 
 ### Firefox
 
 1. Open `about:debugging#/runtime/this-firefox`.
-2. Select **Load Temporary Add-on** and open `dist/firefox/manifest.json`.
+2. Select **Load Temporary Add-on** and open `manifest.json` in the extracted directory or under `dist/firefox/`.
 3. Reload LinkedIn Job Tracker. Firefox removes the temporary installation when it exits.
 
 ### Safari
 
-Install the full Xcode application on macOS, then run:
+The Safari release ZIP is an input for [Apple’s web extension packaging tools](https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari). To build the containing macOS app from source, install the full Xcode application and run:
 
 ```sh
 npm run build:safari
@@ -96,6 +102,10 @@ npm test
 On a clean Linux test machine, use `npx playwright install --with-deps chromium firefox webkit` to install the browser system dependencies as well. Run only the native Chromium extension tests with `npm test -- --project chromium-extension`.
 
 The Chromium suite installs the unpacked extension. Firefox and WebKit execute the compiled content code in their respective engines. These suites use an offline fixture and need no LinkedIn account. They cover scrolling, nested scroll containers, responsive row placement, keyboard loading, deduplication, stage changes, selection, and timeout recovery. Native Safari testing uses the packaged extension in Safari on the target device.
+
+## Publishing a release
+
+Update the version in `package.json`, `package-lock.json`, and `manifest.json`, then commit the change. Push an annotated tag with the matching `vX.Y.Z` version and put the release notes in the tag annotation. The [Release workflow](.github/workflows/release.yml) runs the browser tests, builds and verifies the four ZIPs, and attaches them and their checksums to a GitHub Release. It also shares the build as an Actions artifact.
 
 ## Troubleshooting
 
