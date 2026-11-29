@@ -1,41 +1,3 @@
-[data-jta-ui="history"] {
-  color: inherit;
-  overflow-anchor: none;
-}
-
-[data-jta-ui="history"]:empty,
-[data-jta-ui] [hidden] {
-  display: none;
-}
-
-[data-jta-ui] .jta-jobs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: 0.75rem;
-  margin: 0 0 0.75rem;
-  padding: 0;
-  list-style: none;
-}
-
-[data-jta-ui] .jta-jobs > li {
-  min-width: 0;
-  padding: 0.875rem 1rem;
-  border: 1px solid currentColor;
-  border-color: color-mix(in srgb, currentColor 24%, transparent);
-  border-radius: 0.5rem;
-  overflow-wrap: anywhere;
-}
-
-[data-jta-ui] .jta-jobs a {
-  color: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-}
-
-[data-jta-ui] .jta-jobs p {
-  margin: 0.25em 0 0;
-}
-
 [data-jta-ui="footer"] {
   display: flex;
   flex-wrap: wrap;
@@ -62,7 +24,7 @@
   cursor: progress;
 }
 
-[data-jta-ui] :is(a, button):focus-visible {
+[data-jta-ui="footer"] button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }

@@ -1,7 +1,7 @@
 const PAGINATION = '[data-testid="pagination-controls-list"]';
 const INDICATOR = 'button[data-testid^="pagination-indicator-"]';
 const NEXT = 'button[data-testid="pagination-controls-next-button-visible"]';
-const JOB_LINK = 'a[href*="/jobs/view/"]:not([data-jta-job-link])';
+export const JOB_LINK = 'a[href*="/jobs/view/"]:not([data-jta-job], [data-jta-job] *)';
 const LINKEDIN = 'https://www.linkedin.com';
 
 export function isTrackerPage() {
@@ -45,18 +45,6 @@ export function readTracker() {
     results = area;
   }
   return null;
-}
-
-export function collectJobs(tracker) {
-  const jobs = new Map();
-  for (const { id, link } of tracker.links) {
-    if (jobs.has(id)) continue;
-
-    const lines = [...link.querySelectorAll('p')].map(p => p.textContent.trim()).filter(Boolean);
-    const [title = link.textContent.trim(), ...details] = lines;
-    jobs.set(id, { id, title, details });
-  }
-  return jobs;
 }
 
 export function scrollViewport(element) {

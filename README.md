@@ -8,7 +8,7 @@ Scroll through multiple pages of LinkedIn Job Tracker without having to press **
 2. Scroll down. Near the end of the list, the extension loads one more page and tries to keep your place at the boundary between the pages.
 3. Keep scrolling to load subsequent pages. **Load next page** also works with the keyboard. If a page stalls, the extension pauses automatic loading and shows **Retry loading**.
 
-Earlier pages show clickable job titles and the details that appeared in the job links. The newest page uses LinkedIn’s live cards, where you can manage jobs. Use LinkedIn’s pagination to return to an earlier page for its management controls. Changing stages or navigating with LinkedIn’s pagination starts a fresh continuous list. Loaded history belongs to the current tab and clears on reload.
+Earlier jobs stay in LinkedIn’s list with their original card layout, company logos, job details, and clickable job titles. The list follows LinkedIn’s responsive layout as the window size changes. To edit notes, select, archive, or delete a job from an earlier page, return to that page using LinkedIn’s pagination. Changing stages or navigating with LinkedIn’s pagination starts a fresh continuous list. Loaded history belongs to the current tab and clears on reload.
 
 Automatic loading waits while jobs are selected in the results list or while a modal dialog is open. LinkedIn’s pagination remains available throughout.
 
@@ -68,7 +68,7 @@ For an Xcode project with iOS and macOS targets, run `npm run build:safari -- --
 
 The content script matches `https://www.linkedin.com/*` so it can detect navigation into Job Tracker from elsewhere on LinkedIn. It reads job cards and changes the page only on `/jobs-tracker/`. This requires LinkedIn site access in the browser.
 
-The installed extension includes no analytics, background worker, or persistent extension storage. Job titles and details are held in the current page’s memory and cleared when the page is reloaded or the tracker view changes. Pagination uses the same request LinkedIn makes when you press **Next**. The extension itself sends no job data to a server.
+The installed extension includes no analytics, background worker, or persistent extension storage. Earlier job rows are held in the current page’s memory and cleared when the page is reloaded or the tracker view changes. Pagination uses the same request LinkedIn makes when you press **Next**. The extension itself sends no job data to a server.
 
 ## Development
 
@@ -83,7 +83,7 @@ npm run dev -- --browser edge
 - `manifest.json` defines the extension’s site access and content scripts.
 - `src/tracker.js` finds the native results and pagination using job URLs, stable pagination attributes, and DOM structure across locales.
 - `src/content.js` watches scroll position and waits for both the active page indicator and the results to advance before committing each page transition.
-- `src/history.js` renders earlier results and the accessible load and retry controls.
+- `src/history.js` retains LinkedIn’s native row markup inside the appropriate responsive list and builds the load and retry controls.
 - `tests/` contains a synthetic tracker fixture with asynchronous pagination and overlapping results.
 
 ### Tests
@@ -95,7 +95,7 @@ npm test
 
 On a clean Linux test machine, use `npx playwright install --with-deps chromium firefox webkit` to install the browser system dependencies as well. Run only the native Chromium extension tests with `npm test -- --project chromium-extension`.
 
-The Chromium suite installs the unpacked extension. Firefox and WebKit execute the compiled content code in their respective engines. These suites use an offline fixture and need no LinkedIn account. They cover scrolling, nested scroll containers, keyboard loading, deduplication, stage changes, selection, and timeout recovery. Native Safari testing uses the packaged extension in Safari on the target device.
+The Chromium suite installs the unpacked extension. Firefox and WebKit execute the compiled content code in their respective engines. These suites use an offline fixture and need no LinkedIn account. They cover scrolling, nested scroll containers, responsive row placement, keyboard loading, deduplication, stage changes, selection, and timeout recovery. Native Safari testing uses the packaged extension in Safari on the target device.
 
 ## Troubleshooting
 
@@ -104,7 +104,7 @@ The Chromium suite installs the unpacked extension. Firefox and WebKit execute t
 | **Load next page** does not appear | Confirm you are on LinkedIn Job Tracker, the selected stage has multiple pages, and the extension has LinkedIn site access. Reload the tracker after installing or updating the extension. |
 | Automatic loading does not start | Scroll down toward LinkedIn’s pagination controls. Finish any open dialog or clear selected jobs. Use **Load next page** if the viewport is tall enough to show the entire first page. |
 | **Retry loading** appears | Try again or use LinkedIn’s page numbers. A slow connection or a tracker layout change can prevent the extension from confirming the transition. |
-| An older card is missing its management actions | Go to that page with LinkedIn’s pagination, then use the original job card. |
+| An earlier job’s management controls are inactive | Go to that page with LinkedIn’s pagination, then use the original job card. |
 | Firefox removed the extension | Load the temporary add-on again after restarting Firefox. |
 
 To report a compatibility issue, include the browser version, tracker stage, and steps to reproduce. Remove identifying information from screenshots or HTML before attaching them.

@@ -17,7 +17,7 @@ const listMarkup = checkedPreference => `
   </main>
 `;
 
-export function fixture({ nested = false, duplicate = false, stalled = false, checkedPreference = false } = {}) {
+export function fixture({ nested = false, duplicate = false, stalled = false, checkedPreference = false, responsive = false } = {}) {
   return `<!doctype html>
     <html lang="en">
     <head>
@@ -27,7 +27,17 @@ export function fixture({ nested = false, duplicate = false, stalled = false, ch
         main { width: 760px; max-width: 100%; margin: auto; }
         #tracker { ${nested ? 'height: 470px; overflow-y: auto;' : ''} }
         #columns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        #columns.responsive { display: block; }
+        .responsive #compact-list { display: none; }
+        .wide-row { display: flex; align-items: center; gap: 12px; padding: 12px; }
+        .compact-card { display: grid; gap: 6px; padding: 16px; }
+        @media (max-width: 600px) {
+          .responsive #compact-list { display: block; }
+          .responsive #desktop { display: none; }
+        }
         .native-job { border: 1px solid gray; min-height: 150px; }
+        .wide-row { border-bottom: 0; }
+        .wide-row.separated { border-bottom: 1px solid gray; }
         #pagination, #pagination > div, #pagination ul { display: flex; gap: 8px; }
         #pagination ul { padding: 0; list-style: none; }
       </style>
@@ -37,6 +47,7 @@ export function fixture({ nested = false, duplicate = false, stalled = false, ch
       <script>
         const nested = ${nested};
         const duplicate = ${duplicate};
+        const responsive = ${responsive};
         let stalled = ${stalled};
         let page = 0;
         let clicks = 0;
@@ -69,17 +80,40 @@ export function fixture({ nested = false, duplicate = false, stalled = false, ch
         function renderRows() {
           const columns = [document.createElement('div'), document.createElement('div')];
           const stageOffset = location.search === '?stage=saved' ? 1000 : 0;
-          for (let row = 0; row < 20; row++) {
+          const count = responsive && page === 2 ? 1 : 20;
+          for (let row = 0; row < count; row++) {
             const id = 100 + stageOffset + (duplicate && page > 0 && row === 0 ? 0 : 20 * page + row);
-            const card = document.createElement('article');
-            card.className = 'native-job';
-            card.innerHTML =
-              '<label><input type="checkbox"> Select job</label>' +
-              '<div><a href="/jobs/view/' + id + '/?trackingId=fixture"><div><p>Engineer ' + id +
-              '</p><p>Example Company</p><p>Remote</p></div></a></div>';
-            columns[Math.floor(row / 10)].append(card);
+            const destinations = responsive ? columns : [columns[Math.floor(row / 10)]];
+            for (const [index, column] of destinations.entries()) {
+              const card = document.createElement('article');
+              card.className = responsive
+                ? 'native-job ' + (index === 0 ? 'compact-card' : 'wide-row')
+                : 'native-job';
+              if (responsive && index === 1 && row < count - 1) card.classList.add('separated');
+              const checkboxId = 'select-' + id + '-' + index;
+              card.innerHTML =
+                '<input id="' + checkboxId + '" type="checkbox"><label for="' + checkboxId + '">Select job</label>' +
+                '<div><a href="/jobs/view/' + id + '/?trackingId=fixture"><div><p>Engineer ' + id +
+                '</p><p>Example Company</p><p>Remote</p></div></a></div>' +
+                '<button type="button" aria-label="Add note">Add note</button>';
+              column.append(card);
+            }
           }
-          results.querySelector('#columns').replaceChildren(...columns);
+          const host = results.querySelector('#columns');
+          if (responsive) {
+            host.classList.add('responsive');
+            const [compact, wide] = columns;
+            compact.id = 'compact-list';
+            wide.id = 'wide-list';
+            const desktop = document.createElement('div');
+            desktop.id = 'desktop';
+            const header = document.createElement('div');
+            header.textContent = 'Job | Notes';
+            desktop.append(header, wide);
+            host.replaceChildren(compact, desktop);
+          } else {
+            host.replaceChildren(...columns);
+          }
         }
 
         function changePage(number) {
@@ -95,6 +129,7 @@ export function fixture({ nested = false, duplicate = false, stalled = false, ch
         previous.onclick = () => changePage(page - 1);
         window.fixture = {
           unstall: () => { stalled = false; },
+          redraw: renderRows,
           clicks: () => clicks,
           stage: name => {
             ++generation;

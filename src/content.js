@@ -1,12 +1,12 @@
-import { appendPage, createFooter, createHistory } from './history.js';
-import { collectJobs, isTrackerPage, readTracker, scrollViewport, viewportBounds } from './tracker.js';
+import { capturePage, createFooter, detachHistory, rememberPage, restoreHistory } from './history.js';
+import { isTrackerPage, readTracker, scrollViewport, viewportBounds } from './tracker.js';
 
 const LOAD_DISTANCE = 240;
 const SETTLE_TIME = 180;
 const LOAD_TIMEOUT = 12_000;
 const OWNED = '[data-jta-ui]';
 
-const history = createHistory();
+const history = new Map();
 const { footer, button, status } = createFooter(() => loadNext(true));
 let route;
 let current;
@@ -31,13 +31,13 @@ function reset() {
   viewport = undefined;
   paused = false;
   manualUntil = 0;
-  history.replaceChildren();
-  history.remove();
+  detachHistory(history);
+  history.clear();
   footer.remove();
 }
 
 function render(tracker) {
-  if (history.nextElementSibling !== tracker.results) tracker.results.before(history);
+  const lists = history.size ? restoreHistory(tracker, history) : null;
   if (footer.parentElement !== tracker.area) tracker.area.append(footer);
 
   button.hidden = !tracker.next;
@@ -48,7 +48,7 @@ function render(tracker) {
   let message = '';
   if (pending) message = 'Loading the next page…';
   else if (paused) message = 'The next page did not load. Retry or use LinkedIn’s pagination.';
-  else if (!tracker.next && history.childElementCount) message = 'You’ve reached the last page.';
+  else if (!tracker.next && history.size) message = 'You’ve reached the last page.';
   if (status.textContent !== message) status.textContent = message;
   footer.hidden = !tracker.next && !message;
 
@@ -57,6 +57,7 @@ function render(tracker) {
     viewport = nextViewport;
     lastTop = viewport.scrollTop;
   }
+  return lists;
 }
 
 function refresh() {
@@ -73,7 +74,7 @@ function refresh() {
     return;
   }
   if (!tracker) {
-    history.remove();
+    detachHistory(history);
     footer.remove();
     return;
   }
@@ -100,7 +101,9 @@ function loadNext(explicit = false) {
   if (getComputedStyle(tracker.next).visibility !== 'visible' || !tracker.next.getClientRects().length) return;
 
   // Preferences elsewhere in the tracker can also contain checked boxes.
-  const selectedJob = tracker.results.querySelector('input[type="checkbox"]:checked, [role="checkbox"][aria-checked="true"]');
+  const selectedJob = tracker.results.querySelector(
+    ':is(input[type="checkbox"]:checked, [role="checkbox"][aria-checked="true"]):not([data-jta-job] *)'
+  );
   if (selectedJob || document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) {
     if (explicit) status.textContent = 'Finish managing the selected jobs before loading the next page.';
     return;
@@ -111,7 +114,7 @@ function loadNext(explicit = false) {
   pending = {
     page: tracker.page,
     signature: tracker.signature,
-    jobs: collectJobs(tracker),
+    rows: capturePage(tracker, history),
     offset: tracker.results.getBoundingClientRect().bottom - top,
     focusLink: explicit && document.activeElement === button,
     timeout: setTimeout(onTimeout, LOAD_TIMEOUT)
@@ -146,30 +149,19 @@ function finishLoad() {
   }
 
   cancelLoad();
-  const incoming = new Set(tracker.links.map(({ id }) => id));
-  const archived = new Set();
-  for (const item of history.querySelectorAll('[data-jta-job]')) {
-    const id = item.dataset.jtaJob;
-    if (incoming.has(id)) item.remove();
-    else archived.add(id);
-  }
-  for (const page of history.children) {
-    if (!page.childElementCount) page.remove();
-  }
-  for (const id of load.jobs.keys()) {
-    if (incoming.has(id) || archived.has(id)) load.jobs.delete(id);
-  }
+  rememberPage(history, load.rows, new Set(tracker.links.map(({ id }) => id)));
 
   current = tracker;
-  const previous = load.jobs.size ? appendPage(history, load.page, load.jobs) : null;
-  render(tracker);
+  const lists = render(tracker);
+  const firstRows = lists ? [...lists.values()].map(rows => rows.values().next().value) : [];
+  const firstVisibleRow = firstRows.find(row => row.getClientRects().length);
   const { top } = viewportBounds(viewport);
-  const boundary = previous?.getBoundingClientRect().bottom ?? tracker.results.getBoundingClientRect().top;
+  const boundary = (firstVisibleRow ?? tracker.results).getBoundingClientRect().top;
   viewport.scrollBy({ top: boundary - top - load.offset, behavior: 'instant' });
   lastTop = viewport.scrollTop;
 
   if (load.focusLink && (document.activeElement === button || document.activeElement === document.body)) {
-    tracker.links[0].link.focus();
+    tracker.links.find(({ link }) => link.getClientRects().length)?.link.focus();
   }
 }
 
