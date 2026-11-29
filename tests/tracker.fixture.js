@@ -1,7 +1,8 @@
-const listMarkup = `
+const listMarkup = checkedPreference => `
   <main id="workspace">
     <div id="tracker">
       <div id="layout">
+        ${checkedPreference ? '<aside><label><input type="checkbox" checked> Show archived jobs</label></aside>' : ''}
         <div id="results"><div id="columns"></div><div></div></div>
         <div id="pagination">
           <div><button type="button">25 per page</button></div>
@@ -16,7 +17,7 @@ const listMarkup = `
   </main>
 `;
 
-export function fixture({ nested = false, duplicate = false, stalled = false } = {}) {
+export function fixture({ nested = false, duplicate = false, stalled = false, checkedPreference = false } = {}) {
   return `<!doctype html>
     <html lang="en">
     <head>
@@ -32,7 +33,7 @@ export function fixture({ nested = false, duplicate = false, stalled = false } =
       </style>
     </head>
     <body>
-      ${listMarkup}
+      ${listMarkup(checkedPreference)}
       <script>
         const nested = ${nested};
         const duplicate = ${duplicate};

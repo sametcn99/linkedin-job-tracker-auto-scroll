@@ -111,6 +111,25 @@ test('keeps native pagination and clears prior results when the stage changes', 
   await expect(page.locator(FOOTER)).toHaveCount(0);
 });
 
+test('loads more jobs while an unrelated tracker preference is checked', async ({ trackerPage }) => {
+  const page = await trackerPage({ checkedPreference: true });
+  const next = page.getByRole('button', { name: 'Load next page' });
+  const preference = page.getByRole('checkbox', { name: 'Show archived jobs' });
+  await expect(next).toBeAttached();
+  await expect(preference).toBeChecked();
+
+  await scrollToEnd(page);
+  await expect(page.locator(HISTORY + ' li')).toHaveCount(20);
+  await expect(page.locator('#results')).toContainText('Engineer 120');
+
+  await next.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator(HISTORY + ' li')).toHaveCount(40);
+  await expect(page.locator('#results')).toContainText('Engineer 140');
+  await expect(preference).toBeChecked();
+  expect(await page.evaluate(() => window.fixture.clicks())).toBe(2);
+});
+
 test('does not advance while jobs are selected for a native action', async ({ trackerPage }) => {
   const page = await trackerPage();
   const checkbox = page.getByRole('checkbox').first();

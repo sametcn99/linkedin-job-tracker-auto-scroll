@@ -10,7 +10,7 @@ Scroll through multiple pages of LinkedIn Job Tracker without having to press **
 
 Earlier pages show clickable job titles and the details that appeared in the job links. The newest page uses LinkedIn’s live cards, where you can manage jobs. Use LinkedIn’s pagination to return to an earlier page for its management controls. Changing stages or navigating with LinkedIn’s pagination starts a fresh continuous list. Loaded history belongs to the current tab and clears on reload.
 
-Automatic loading waits while jobs are selected for a bulk action or while a modal dialog is open. LinkedIn’s pagination remains available throughout.
+Automatic loading waits while jobs are selected in the results list or while a modal dialog is open. LinkedIn’s pagination remains available throughout.
 
 ## Browser compatibility
 

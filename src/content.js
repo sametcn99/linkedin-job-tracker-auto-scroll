@@ -99,9 +99,9 @@ function loadNext(explicit = false) {
   if (!tracker?.next?.isConnected || !tracker.results.isConnected || !footer.isConnected) return;
   if (getComputedStyle(tracker.next).visibility !== 'visible' || !tracker.next.getClientRects().length) return;
 
-  const main = tracker.area.closest('main, [role="main"]');
-  const editing = main?.querySelector('input[type="checkbox"]:checked, [role="checkbox"][aria-checked="true"]');
-  if (editing || document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) {
+  // Preferences elsewhere in the tracker can also contain checked boxes.
+  const selectedJob = tracker.results.querySelector('input[type="checkbox"]:checked, [role="checkbox"][aria-checked="true"]');
+  if (selectedJob || document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) {
     if (explicit) status.textContent = 'Finish managing the selected jobs before loading the next page.';
     return;
   }
