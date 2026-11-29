@@ -1,0 +1,26 @@
+{
+  "name": "linkedin-job-tracker-auto-scroll",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Add infinite scroll to LinkedIn Job Tracker.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "extension dev",
+    "build": "extension build",
+    "build:chrome": "extension build --browser chrome --zip",
+    "build:edge": "extension build --browser edge --zip",
+    "build:firefox": "extension build --browser firefox --zip",
+    "build:safari": "extension build --browser safari --bundle-id io.github.sametcn99.linkedin-job-tracker-auto-scroll",
+    "build:all": "npm run build:chrome && npm run build:edge && npm run build:firefox",
+    "test": "playwright test",
+    "pretest": "extension build --browser chrome"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "extension": "4.4.1"
+  }
+}

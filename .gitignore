@@ -1,0 +1,8 @@
+node_modules/
+dist/
+extension-env.d.ts
+playwright-report/
+test-results/
+
+# Extension.js local session state
+.extension-js
